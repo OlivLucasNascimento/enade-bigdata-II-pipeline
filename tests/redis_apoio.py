@@ -30,6 +30,9 @@ class RedisMemoria:
     def get(self, k):
         return self._d[k] if self._vivo(k) and isinstance(self._d[k], str) else None
 
+    def mget(self, *ks):
+        return [self.get(k) for k in ks]
+
     def set(self, k, v, ex=None):
         self._d[k] = str(v)
         self._exp.pop(k, None)
@@ -137,6 +140,9 @@ class RedisRESP:
 
     def get(self, k):
         return self.cmd("GET", k)
+
+    def mget(self, *ks):
+        return self.cmd("MGET", *ks)
 
     def set(self, k, v, ex=None):
         return self.cmd("SET", k, v, *(["EX", ex] if ex else [])) == "OK"

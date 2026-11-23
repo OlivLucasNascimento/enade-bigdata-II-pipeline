@@ -62,8 +62,10 @@ def test_detalhado_informa_miss_hit_e_ttl(redis_cli):
     cache, busca = novo(redis_cli, ttl=120), Contador()
     _, i1 = cache.obter_ou_buscar({"q": "a"}, busca, detalhado=True)
     _, i2 = cache.obter_ou_buscar({"q": "a"}, busca, detalhado=True)
+    _, i3 = cache.obter_ou_buscar({"q": "a"}, busca, detalhado=True, com_ttl=True)
     assert i1 == {"cache": "MISS", "ttl": 120}
-    assert i2["cache"] == "HIT" and 0 < i2["ttl"] <= 120
+    assert i2 == {"cache": "HIT", "ttl": None}  # sem com_ttl não gasta uma ida extra ao Redis
+    assert i3["cache"] == "HIT" and 0 < i3["ttl"] <= 120
 
 
 def test_ttl_definido_na_chave(redis_cli):
@@ -135,3 +137,22 @@ def test_redis_indisponivel_degrada_para_busca_direta():
 def test_ttl_invalido():
     with pytest.raises(ValueError):
         CacheConsultas(object(), ttl=0)
+
+
+def test_entrada_de_geracao_antiga_e_ignorada(redis_cli):
+    """Resultado gravado por uma busca que começou antes de invalidar() não pode ser servido."""
+    import json
+
+    cache, busca = novo(redis_cli), Contador()
+    redis_cli.set(cache.chave({"q": "a"}), json.dumps({"g": 0, "r": {"velho": True}}), ex=60)
+    cache.invalidar()  # geração passa a 1
+    r = cache.obter_ou_buscar({"q": "a"}, busca)
+    assert busca.chamadas == 1 and "velho" not in r
+
+
+def test_entrada_corrompida_vira_miss(redis_cli):
+    cache, busca = novo(redis_cli), Contador()
+    redis_cli.set(cache.chave({"q": "a"}), "isto não é json", ex=60)
+    cache.obter_ou_buscar({"q": "a"}, busca)
+    cache.obter_ou_buscar({"q": "a"}, busca)
+    assert busca.chamadas == 1  # a 2ª já veio do cache regravado

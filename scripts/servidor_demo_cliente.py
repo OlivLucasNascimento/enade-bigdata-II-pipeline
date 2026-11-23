@@ -47,7 +47,8 @@ def criar_app(jsonl: Path, redis_url: str | None, midias: Path | None, raiz_dado
                pagina: int = Query(1, ge=1), tamanho: int = Query(10, ge=1, le=50)):
         params = {"q": q, "curso": curso, "ano": ano, "area": area, "tipo_questao": tipo_questao,
                   "pagina": pagina, "tamanho": tamanho}
-        resultado, info = cache.obter_ou_buscar(params, lambda p: busca_simples(questoes, p), detalhado=True)
+        resultado, info = cache.obter_ou_buscar(params, lambda p: busca_simples(questoes, p),
+                                                detalhado=True, com_ttl=True)
         response.headers["X-Cache"] = info["cache"]
         if info["ttl"] is not None and info["ttl"] >= 0:
             response.headers["X-Cache-TTL"] = str(info["ttl"])

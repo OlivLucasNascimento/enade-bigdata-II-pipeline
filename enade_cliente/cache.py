@@ -13,11 +13,16 @@ Uso pela API (Integrante 1)::
 Para devolver o cabeçalho ``X-Cache`` (útil no vídeo e no benchmark)::
 
     resultado, info = cache.obter_ou_buscar(params, buscar_no_es, detalhado=True)
-    # info == {"cache": "HIT" | "MISS" | "BYPASS", "ttl": segundos_restantes}
+    # info == {"cache": "HIT" | "MISS" | "BYPASS", "ttl": segundos_restantes_ou_None}
+    # (no HIT o ttl só vem com com_ttl=True, pois custa uma ida extra ao Redis)
 
 Invalidação: chame ``cache.invalidar()`` sempre que o índice mudar (reindexação,
-novo lote do consumidor Kafka). É O(1): incrementa a "geração" que faz parte de toda
-chave; as entradas antigas ficam órfãs e somem sozinhas pelo TTL.
+novo lote do consumidor Kafka). É O(1): incrementa a "geração" do cache; toda entrada
+guarda a geração em que foi criada e, se ela não for a atual, é ignorada (e some sozinha
+pelo TTL).
+
+Custo por consulta: um acerto (HIT) usa 2 idas ao Redis (MGET da geração + entrada, e o
+contador de estatística); ``com_ttl=True`` acrescenta 1 (só para o cabeçalho X-Cache-TTL).
 ``cache.limpar()`` apaga de fato as chaves (varredura SCAN) e serve para liberar memória.
 
 Se o Redis cair, a consulta é executada direto no Elasticsearch (``cache = BYPASS``)
@@ -93,9 +98,9 @@ class CacheConsultas:
         self._exc = excecoes or excecoes_redis()
 
     # ---- chaves -------------------------------------------------------------------
-    def _geracao(self) -> int:
-        valor = self.r.get(f"{self.p}:geracao")
-        return int(valor) if valor else 0
+    @property
+    def _k_geracao(self) -> str:
+        return f"{self.p}:geracao"
 
     def chave(self, params: Mapping[str, Any]) -> str:
         canon = normalizar_params(
@@ -103,7 +108,7 @@ class CacheConsultas:
         )
         bruto = json.dumps(canon, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         digest = hashlib.sha256(bruto.encode("utf-8")).hexdigest()[:32]
-        return f"{self.p}:g{self._geracao()}:{digest}"
+        return f"{self.p}:q:{digest}"
 
     # ---- uso principal --------------------------------------------------------------
     def obter_ou_buscar(
@@ -113,6 +118,7 @@ class CacheConsultas:
         *,
         ttl: int | None = None,
         detalhado: bool = False,
+        com_ttl: bool = False,
     ):
         """Devolve o resultado em cache; se não houver, chama ``buscar(params)`` e guarda.
 
@@ -122,28 +128,33 @@ class CacheConsultas:
         ttl = ttl or self.ttl
         try:
             chave = self.chave(params)
-            bruto = self.r.get(chave)
+            geracao_raw, bruto = self.r.mget(self._k_geracao, chave)
+            geracao = int(geracao_raw) if geracao_raw else 0
         except self._exc as erro:
             return self._sem_cache(params, buscar, detalhado, erro)
 
         if bruto is not None:
             try:
-                resultado = json.loads(bruto)
+                entrada = json.loads(bruto)
+                valida = isinstance(entrada, dict) and entrada.get("g") == geracao
             except ValueError:
                 log.warning("Entrada de cache corrompida em %s; tratando como miss", chave)
-            else:
+                valida = False
+            if valida:
                 self._contar("hit")
                 if not detalhado:
-                    return resultado
-                try:
-                    restante = self.r.ttl(chave)
-                except self._exc:
-                    restante = None
-                return resultado, {"cache": "HIT", "ttl": restante}
+                    return entrada["r"]
+                restante = None
+                if com_ttl:
+                    try:
+                        restante = self.r.ttl(chave)
+                    except self._exc:
+                        pass
+                return entrada["r"], {"cache": "HIT", "ttl": restante}
 
         resultado = buscar(params)
         try:
-            serializado = json.dumps(resultado, ensure_ascii=False, separators=(",", ":"))
+            serializado = json.dumps({"g": geracao, "r": resultado}, ensure_ascii=False, separators=(",", ":"))
         except (TypeError, ValueError) as erro:
             log.warning("Resultado não serializável; não será guardado em cache: %s", erro)
             return (resultado, {"cache": "BYPASS", "ttl": None}) if detalhado else resultado
@@ -170,7 +181,7 @@ class CacheConsultas:
     def limpar(self) -> int:
         """Apaga fisicamente as chaves de consulta (SCAN). Devolve quantas removeu."""
         total = 0
-        for chave in list(self.r.scan_iter(match=f"{self.p}:g[0-9]*:*")):
+        for chave in list(self.r.scan_iter(match=f"{self.p}:q:*")):
             total += int(self.r.delete(chave))
         return total
 
@@ -193,7 +204,7 @@ class CacheConsultas:
             "misses": misses,
             "erros_redis": erros,
             "taxa_acerto": round(hits / consultas, 4) if consultas else None,
-            "geracao": self._geracao(),
+            "geracao": int(self.r.get(self._k_geracao) or 0),
             "ttl_padrao": self.ttl,
         }
 
