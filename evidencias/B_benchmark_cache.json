@@ -1,0 +1,63 @@
+{
+  "gerado_em": "2026-11-23T09:29:03",
+  "origem": {
+    "fonte": "elasticsearch",
+    "indice": "enade-questoes-amostra",
+    "documentos": 80,
+    "aviso": "O índice tem 80 documentos (o v4 completo tem 280): resultado de ensaio, não use como número final do relatório."
+  },
+  "ttl_s": 300,
+  "consultas_distintas": 25,
+  "repeticoes_por_consulta": 30,
+  "sem_cache": {
+    "consultas": 750,
+    "tempo_total_s": 56.0697,
+    "media_ms": 74.757,
+    "mediana_ms": 53.157,
+    "p95_ms": 180.472,
+    "max_ms": 1550.326,
+    "por_origem": {
+      "SEM_CACHE": {
+        "n": 750,
+        "media_ms": 74.757,
+        "mediana_ms": 53.157,
+        "p95_ms": 180.472,
+        "max_ms": 1550.326
+      }
+    }
+  },
+  "com_cache": {
+    "consultas": 750,
+    "tempo_total_s": 11.2867,
+    "media_ms": 15.045,
+    "mediana_ms": 5.442,
+    "p95_ms": 45.961,
+    "max_ms": 1295.234,
+    "por_origem": {
+      "HIT": {
+        "n": 725,
+        "media_ms": 10.098,
+        "mediana_ms": 5.374,
+        "p95_ms": 32.181,
+        "max_ms": 396.509
+      },
+      "MISS": {
+        "n": 25,
+        "media_ms": 158.489,
+        "mediana_ms": 71.282,
+        "p95_ms": 831.715,
+        "max_ms": 1295.234
+      }
+    },
+    "stats_cache": {
+      "hits": 725,
+      "misses": 25,
+      "erros_redis": 0,
+      "taxa_acerto": 0.9667,
+      "geracao": 1,
+      "ttl_padrao": 300
+    }
+  },
+  "speedup_media": 4.97,
+  "reducao_tempo_total_pct": 79.9
+}

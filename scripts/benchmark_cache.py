@@ -148,9 +148,25 @@ def main() -> None:
     if a.fonte == "es":
         from elasticsearch import Elasticsearch
 
-        es = Elasticsearch(a.es_url or os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200"))
+        url_es = a.es_url or os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200")
+        es = Elasticsearch(url_es)
+        try:
+            n_docs = es.count(index=a.indice)["count"]
+        except Exception as erro:  # índice ausente ou Elasticsearch fora do ar
+            from elasticsearch import NotFoundError
+
+            if isinstance(erro, NotFoundError):
+                sys.exit(f"O índice '{a.indice}' não existe em {url_es}. Ele é criado por "
+                         "scripts/indexar_v4_rf04.py (precisa da pasta data/ do projeto original). "
+                         "Para ensaiar com a amostra de 80 questões: py scripts/carregar_amostra_es.py "
+                         "e depois use --indice enade-questoes-amostra.")
+            sys.exit(f"Não foi possível consultar o Elasticsearch em {url_es}: {erro}")
         buscar = buscar_es(es, a.indice)
-        origem = {"fonte": "elasticsearch", "indice": a.indice, "documentos": es.count(index=a.indice)["count"]}
+        origem = {"fonte": "elasticsearch", "indice": a.indice, "documentos": n_docs}
+        if n_docs != 280 or "amostra" in a.indice:
+            origem["aviso"] = (f"O índice tem {n_docs} documentos (o v4 completo tem 280): "
+                               "resultado de ensaio, não use como número final do relatório.")
+            print("AVISO:", origem["aviso"])
     else:
         dados = carregar_jsonl(a.arquivo)
         buscar = lambda p: busca_simples(dados, p)  # noqa: E731
