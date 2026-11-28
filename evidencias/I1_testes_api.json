@@ -1,0 +1,238 @@
+{
+  "data_utc": "2026-11-28T18:58:08+00:00",
+  "base_url": "http://localhost:8000",
+  "maquina": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "indice": "enade-questoes-api-teste",
+  "documentos_no_indice": 80,
+  "resumo": {
+    "PASSOU": 28,
+    "FALHOU": 0,
+    "NAO_AVALIADO": 3
+  },
+  "latencia_ms_informativa": {
+    "n": 33,
+    "p50": 16.8,
+    "p95": 68.4,
+    "aviso": "amostra pequena, sem aquecimento nem carga; NÃO é o teste T24/RNF01"
+  },
+  "resultados": [
+    {
+      "teste": "T12",
+      "cenario": "filtro curso=Agronomia",
+      "status": "PASSOU",
+      "observado": "total API=40 vs facetas=40; todos os itens conferem=True",
+      "detalhe": ""
+    },
+    {
+      "teste": "T12",
+      "cenario": "filtro ano=2023",
+      "status": "PASSOU",
+      "observado": "total API=80 vs facetas=80; todos os itens conferem=True",
+      "detalhe": ""
+    },
+    {
+      "teste": "T12",
+      "cenario": "filtro area=Agronomia",
+      "status": "PASSOU",
+      "observado": "total API=40 vs facetas=40; todos os itens conferem=True",
+      "detalhe": ""
+    },
+    {
+      "teste": "T12",
+      "cenario": "filtro tipo_questao=discursiva",
+      "status": "PASSOU",
+      "observado": "total API=4 vs facetas=4; todos os itens conferem=True",
+      "detalhe": ""
+    },
+    {
+      "teste": "T12",
+      "cenario": "combinado curso+ano+tipo",
+      "status": "PASSOU",
+      "observado": "Agronomia/2023/discursiva: 2 questões, todas conferem=True",
+      "detalhe": ""
+    },
+    {
+      "teste": "T12",
+      "cenario": "filtro sem resultado",
+      "status": "PASSOU",
+      "observado": "HTTP 200, total=0",
+      "detalhe": ""
+    },
+    {
+      "teste": "T12",
+      "cenario": "filtro competência",
+      "status": "NAO_AVALIADO",
+      "observado": "campo competencias vazio em todo o acervo (RF05 pendente)",
+      "detalhe": ""
+    },
+    {
+      "teste": "T13",
+      "cenario": "ranking \"desigualdade\"",
+      "status": "PASSOU",
+      "observado": "total=10; scores 35.70→21.84; highlight=True; 1º: Arquitetura e Urbanismo 2023 q1",
+      "detalhe": ""
+    },
+    {
+      "teste": "T13",
+      "cenario": "stemming \"desigualdade\" x \"desigualdades\"",
+      "status": "PASSOU",
+      "observado": "10 x 10 resultados, 10 em comum",
+      "detalhe": ""
+    },
+    {
+      "teste": "T13",
+      "cenario": "sinônimos \"ética\"",
+      "status": "PASSOU",
+      "observado": "com=1 sem=1 expandidos=['moral', 'deontologia']",
+      "detalhe": ""
+    },
+    {
+      "teste": "T13",
+      "cenario": "operador and <= or",
+      "status": "PASSOU",
+      "observado": "and=0 or=11 (termos ['desigualdade', 'ética'])",
+      "detalhe": ""
+    },
+    {
+      "teste": "T14",
+      "cenario": "termo \"sustentabilidade\"",
+      "status": "PASSOU",
+      "observado": "2 cursos: ['Agronomia', 'Arquitetura e Urbanismo']",
+      "detalhe": ""
+    },
+    {
+      "teste": "T15",
+      "cenario": "somas das distribuições = total",
+      "status": "PASSOU",
+      "observado": "total=80; somas={'por_curso': 80, 'por_ano': 80, 'por_tipo_questao': 80, 'por_tipo_formacao': 80}",
+      "detalhe": ""
+    },
+    {
+      "teste": "T15",
+      "cenario": "cursos distintos",
+      "status": "PASSOU",
+      "observado": "cardinality=2 buckets=2",
+      "detalhe": ""
+    },
+    {
+      "teste": "T15",
+      "cenario": "estatística filtrada = listagem filtrada",
+      "status": "PASSOU",
+      "observado": "ano=2023: 80 vs 80",
+      "detalhe": ""
+    },
+    {
+      "teste": "T15",
+      "cenario": "histograma competência x ano",
+      "status": "NAO_AVALIADO",
+      "observado": "0 competências; 80 questões sem competência",
+      "detalhe": ""
+    },
+    {
+      "teste": "T15",
+      "cenario": "curso x ano",
+      "status": "PASSOU",
+      "observado": "[{\"chave\": \"Agronomia\", \"total\": 40, \"por_ano\": [{\"chave\": 2023, \"total\": 40}]}, {\"chave\": \"Arquitetura e Urbanismo\", \"total\": 40, \"por_ano\": [{\"chave\": 2023, \"total\": 40}]}]",
+      "detalhe": ""
+    },
+    {
+      "teste": "T16",
+      "cenario": "página 1 x 2",
+      "status": "PASSOU",
+      "observado": "disjuntas=True; total=10; paginas=2",
+      "detalhe": ""
+    },
+    {
+      "teste": "T16",
+      "cenario": "highlight na página 2",
+      "status": "PASSOU",
+      "observado": "<mark> presente=True",
+      "detalhe": ""
+    },
+    {
+      "teste": "T16",
+      "cenario": "última página",
+      "status": "PASSOU",
+      "observado": "página 2",
+      "detalhe": ""
+    },
+    {
+      "teste": "T16",
+      "cenario": "página além da janela",
+      "status": "PASSOU",
+      "observado": "HTTP 400",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "Swagger /docs",
+      "status": "PASSOU",
+      "observado": "HTTP 200",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "OpenAPI",
+      "status": "PASSOU",
+      "observado": "7 caminhos: ['/busca', '/busca/interdisciplinar', '/estatisticas', '/filtros', '/questoes', '/questoes/{id}', '/saude']",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "200 listar",
+      "status": "PASSOU",
+      "observado": "HTTP 200",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "400 pagina=0",
+      "status": "PASSOU",
+      "observado": "HTTP 400",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "400 tamanho=500",
+      "status": "PASSOU",
+      "observado": "HTTP 400",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "400 busca sem q",
+      "status": "PASSOU",
+      "observado": "HTTP 400",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "404 id inexistente",
+      "status": "PASSOU",
+      "observado": "HTTP 404",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "400 id malformado",
+      "status": "PASSOU",
+      "observado": "HTTP 400",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "404 rota",
+      "status": "PASSOU",
+      "observado": "HTTP 404",
+      "detalhe": ""
+    },
+    {
+      "teste": "T17",
+      "cenario": "401/403",
+      "status": "NAO_AVALIADO",
+      "observado": "autenticação é do RF22-RF25 (outra integração); esta API não implementa",
+      "detalhe": ""
+    }
+  ]
+}
