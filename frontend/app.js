@@ -82,13 +82,32 @@
     if (trechos.length) trecho.innerHTML = trechos.map(U.renderHighlight).join(" ");  // escapado por renderHighlight
     else trecho.textContent = resumo(q.enunciado, 320);
 
-    const alternativas = (q.alternativas || []).length
-      ? el("ul", { class: "alternativas" }, q.alternativas.map((a) =>
-          el("li", { class: a.letra === q.gabarito ? "certa" : "", text: `${a.letra}) ${a.texto}` })))
-      : null;
-
-    const gabarito = q.tipo_questao === "objetiva"
-      ? el("p", { class: "gabarito", text: q.gabarito ? `Gabarito: ${q.gabarito}` : "Gabarito não vinculado" }) : null;
+    const completo = (d) => {
+      const alts = (d.alternativas || []).length
+        ? el("ul", { class: "alternativas" }, d.alternativas.map((a) =>
+            el("li", { class: a.letra === d.gabarito ? "certa" : "", text: `${a.letra}) ${a.texto}` })))
+        : null;
+      const gab = d.tipo_questao === "objetiva"
+        ? el("p", { class: "gabarito", text: d.gabarito ? `Gabarito: ${d.gabarito}` : "Gabarito não vinculado" }) : null;
+      return [d.texto_base ? el("div", { class: "conteudo", text: U.juntarLinhas(d.texto_base) }) : null,
+              el("div", { class: "conteudo", text: U.juntarLinhas(d.enunciado) }), alts, gab, figuras(d)];
+    };
+    const corpo = el("div", { class: "corpo-detalhe" });
+    const detalhes = el("details", {}, el("summary", { text: "Ver questão completa" }), corpo);
+    let carregado = false;
+    detalhes.addEventListener("toggle", async () => {
+      if (!detalhes.open || carregado) return;
+      carregado = true;
+      if (!q.resumo) { corpo.replaceChildren(...completo(q).filter(Boolean)); return; }
+      corpo.textContent = "Carregando…";
+      try {
+        const d = await API.detalhe(q.id);
+        corpo.replaceChildren(...completo(d).filter(Boolean));
+      } catch (e) {
+        carregado = false;
+        corpo.textContent = `Não foi possível carregar a questão: ${e.message}`;
+      }
+    });
 
     const btn = el("button", { class: "btn-add", type: "button", "aria-pressed": String(naLista),
       text: naLista ? "Na lista ✓" : "Adicionar à lista", onclick: () => alternar(q.id) });
@@ -98,10 +117,7 @@
         el("span", { class: "titulo-q", text: `Q${q.numero_questao}` }), tag(`ENADE ${q.ano}`), tag(q.curso), tag(q.tipo_questao),
         q.pendente_revisao ? tag("rascunho", "rascunho") : null, q.anulada ? tag("anulada", "anulada") : null),
       trecho,
-      el("details", {}, el("summary", { text: "Ver questão completa" }),
-        q.texto_base ? el("div", { class: "conteudo", text: U.juntarLinhas(q.texto_base) }) : null,
-        el("div", { class: "conteudo", text: U.juntarLinhas(q.enunciado) }),
-        alternativas, gabarito, figuras(q)),
+      detalhes,
       el("div", { class: "rodape-q" }, btn));
   }
 

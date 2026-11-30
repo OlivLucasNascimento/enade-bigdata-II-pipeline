@@ -45,7 +45,7 @@ button { cursor: pointer; }
 .tag.anulada { background: #fde7e5; color: var(--erro); }
 .titulo-q { font-weight: 600; margin-right: .3rem; }
 .trecho { margin: .2rem 0 .5rem; overflow-wrap: anywhere; }
-.trecho em { background: var(--destaque); font-style: normal; padding: 0 .1em; border-radius: 3px; }
+.trecho em, .trecho mark { color: inherit; background: var(--destaque); font-style: normal; padding: 0 .1em; border-radius: 3px; }
 .cartao details { margin: .4rem 0; }
 .cartao summary { cursor: pointer; color: var(--marca); font-size: .9rem; }
 .conteudo { white-space: pre-line; overflow-wrap: anywhere; margin: .5rem 0; }

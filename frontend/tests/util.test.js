@@ -11,6 +11,10 @@ const DADOS = [
     enunciado: "Explique clima e safra.", alternativas: [] },
 ];
 
+test("renderHighlight aceita <mark> da API e escapa o resto", () => {
+  assert.equal(U.renderHighlight("a <mark>solo</mark> <b>x</b>"), "a <mark>solo</mark> &lt;b&gt;x&lt;/b&gt;");
+});
+
 test("renderHighlight escapa HTML e preserva apenas <em>", () => {
   assert.equal(U.renderHighlight("a <em>solo</em> <script>alert(1)</script> & b"),
     "a <em>solo</em> &lt;script&gt;alert(1)&lt;/script&gt; &amp; b");

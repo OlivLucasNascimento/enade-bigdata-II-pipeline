@@ -72,7 +72,7 @@ def criar_app(jsonl: Path, redis_url: str | None, midias: Path | None, raiz_dado
 
     @app.get("/config.js", include_in_schema=False)
     def config_js():  # na demo a interface usa a API de verdade (sem dados simulados)
-        texto = (frontend / "config.js").read_text(encoding="utf-8").replace("MOCK: true,", "MOCK: false,")
+        texto = (frontend / "config.js").read_text(encoding="utf-8").replace("MOCK: true,", "MOCK: false,").replace('API_BASE: "",', 'API_BASE: "/api",')
         return PlainTextResponse(texto, media_type="text/javascript")
 
     if midias and midias.is_dir():

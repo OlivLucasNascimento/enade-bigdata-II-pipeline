@@ -11,10 +11,10 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  /* O highlight do Elasticsearch vem como texto com <em>…</em>. Escapa TUDO e só então
-     devolve as tags <em>, para que HTML vindo dos dados nunca seja interpretado (XSS). */
+  /* O highlight vem como texto com <mark>…</mark> (API) ou <em>…</em> (simulado). Escapa TUDO e só
+     então devolve essas tags, para que HTML vindo dos dados nunca seja interpretado (XSS). */
   function renderHighlight(s) {
-    return escaparHtml(s).replace(/&lt;em&gt;/g, "<em>").replace(/&lt;\/em&gt;/g, "</em>");
+    return escaparHtml(s).replace(/&lt;(\/?)(em|mark)&gt;/g, "<$1$2>");
   }
 
   /* URL da imagem a partir de midias[].arquivo ("data/midias/a3_paginas/x.png"). */

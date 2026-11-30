@@ -8,7 +8,10 @@
   async function json(resp) {
     if (!resp.ok) {
       let detalhe = "";
-      try { detalhe = (await resp.json()).detail || ""; } catch (_) { /* corpo vazio */ }
+      try {
+        const c = await resp.json();
+        detalhe = (c.erro && c.erro.mensagem) || (typeof c.detail === "string" ? c.detail : "");
+      } catch (_) { /* corpo vazio */ }
       const e = new Error(detalhe || `Erro ${resp.status}`);
       e.status = resp.status;
       throw e;
@@ -18,21 +21,35 @@
 
   const opcoes = (extra) => Object.assign({ credentials: "same-origin" }, extra);
 
+  const CART = () => CFG.CARRINHO_BASE;
+
+  /* A API devolve enunciado_resumo e destaques (com <mark>); a interface usa enunciado e highlight.
+     O texto completo e as alternativas vêm de GET /questoes/{id} quando o cartão é aberto. */
+  function adaptar(r) {
+    return Object.assign({}, r, { enunciado: r.enunciado_resumo || "", highlight: r.destaques || null, resumo: true });
+  }
+
   const real = {
     modo: "API",
     async buscar(params) {
       const t0 = performance.now();
       const resp = await fetch(`${CFG.API_BASE}/questoes?${U.montarQuery(params)}`, opcoes());
-      const dados = await json(resp);
+      const r = await json(resp);
+      const p = r.paginacao;
+      if (!p) return { dados: r, ms: Math.round(performance.now() - t0), cache: resp.headers.get("X-Cache"),
+                       ttl: resp.headers.get("X-Cache-TTL") };  // servidor de demonstração (formato simples)
+      const dados = { total: p.total, pagina: p.pagina, tamanho: p.tamanho, paginas: p.total_paginas,
+                      resultados: r.resultados.map(adaptar) };
       return { dados, ms: Math.round(performance.now() - t0), cache: resp.headers.get("X-Cache"),
                ttl: resp.headers.get("X-Cache-TTL") };
     },
     async filtros() { return json(await fetch(`${CFG.API_BASE}/filtros`, opcoes())); },
-    async listar() { return json(await fetch(`${CFG.API_BASE}/carrinho`, opcoes())); },
-    async adicionar(id) { return json(await fetch(`${CFG.API_BASE}/carrinho/${id}`, opcoes({ method: "POST" }))); },
-    async remover(id) { return json(await fetch(`${CFG.API_BASE}/carrinho/${id}`, opcoes({ method: "DELETE" }))); },
-    async limpar() { return json(await fetch(`${CFG.API_BASE}/carrinho`, opcoes({ method: "DELETE" }))); },
-    exportar(formato) { location.href = `${CFG.API_BASE}/carrinho/exportar?formato=${formato}`; },
+    async detalhe(id) { return json(await fetch(`${CFG.API_BASE}/questoes/${encodeURIComponent(id)}`, opcoes())); },
+    async listar() { return json(await fetch(CART(), opcoes())); },
+    async adicionar(id) { return json(await fetch(`${CART()}/${id}`, opcoes({ method: "POST" }))); },
+    async remover(id) { return json(await fetch(`${CART()}/${id}`, opcoes({ method: "DELETE" }))); },
+    async limpar() { return json(await fetch(CART(), opcoes({ method: "DELETE" }))); },
+    exportar(formato) { location.href = `${CART()}/exportar?formato=${formato}`; },
     pdfDisponivel: true,
   };
 
@@ -49,6 +66,7 @@
       await atraso();
       return { dados: U.buscaMock(todas(), params), ms: Math.round(performance.now() - t0), cache: null, ttl: null };
     },
+    async detalhe(id) { return todas().find((q) => q.id === id) || null; },
     async filtros() {
       const t = todas();
       return { curso: U.contar(t, "curso"), ano: U.contar(t, "ano").sort((a, b) => a.chave - b.chave),
