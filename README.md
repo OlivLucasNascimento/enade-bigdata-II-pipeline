@@ -127,3 +127,7 @@ Kerberos ainda estao pendentes.
 Detalhes e evidencias:
 - `docs/CORRECAO_7_QUESTOES_2021.md`
 - `evidencias/A4_v3_verificacao.json`
+
+## API de busca (Integrante 1, RF12-RF17)
+
+API REST em `enade_api/` sobre `enade-questoes-v4`: filtros, busca com relevancia e highlight, interdisciplinaridade, agregacoes e Swagger em `/docs`. Guia em `docs/API_BUSCAS.md`; testes: `py -m pytest tests/test_api_*.py` (sem Docker) e `py scripts/testar_api_busca.py` (com Elasticsearch). Resultados reais so existem apos executar o segundo.
