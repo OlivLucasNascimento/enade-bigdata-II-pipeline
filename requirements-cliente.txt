@@ -1,0 +1,10 @@
+# Camada de cliente (Integrante 2): cache Redis, carrinho, exportação, interface e demo.
+redis>=5,<7
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+reportlab>=4,<6
+elasticsearch>=8.17,<9      # só para o benchmark com --fonte es
+# Somente para testes:
+pytest>=8,<10
+httpx>=0.27,<1              # TestClient do FastAPI (tests/test_cliente_router.py)
+pypdf>=4,<7                 # leitura do PDF gerado (tests/test_cliente_exportacao.py)

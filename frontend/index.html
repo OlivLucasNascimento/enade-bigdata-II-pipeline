@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENADE — Banco de questões</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>ENADE <span>Banco de questões</span></h1>
+    <span id="modo" class="chip" title="Origem dos dados"></span>
+    <button id="abrir-lista" class="btn-lista" type="button" aria-controls="painel-lista" aria-expanded="false">
+      Minha lista <span id="contador" class="contador">0</span>
+    </button>
+  </header>
+
+  <main class="layout">
+    <section class="coluna-busca" aria-label="Busca de questões">
+      <form id="form-busca" class="busca" role="search">
+        <div class="linha-busca">
+          <input id="q" name="q" type="search" placeholder="Buscar nos enunciados e alternativas (ex.: solo, planejamento urbano)" autocomplete="off" aria-label="Termo de busca">
+          <button type="submit" class="primario">Buscar</button>
+        </div>
+        <div class="filtros">
+          <label>Curso <select id="f-curso" name="curso"><option value="">Todos</option></select></label>
+          <label>Ano <select id="f-ano" name="ano"><option value="">Todos</option></select></label>
+          <label>Área <select id="f-area" name="area"><option value="">Todas</option></select></label>
+          <label>Tipo <select id="f-tipo" name="tipo_questao"><option value="">Todos</option></select></label>
+          <button type="button" id="limpar-filtros" class="link">Limpar filtros</button>
+        </div>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <ol id="resultados" class="resultados"></ol>
+      <nav id="paginacao" class="paginacao" aria-label="Paginação"></nav>
+    </section>
+
+    <aside id="painel-lista" class="painel-lista" aria-label="Minha lista de questões">
+      <div class="painel-cab">
+        <h2>Minha lista <small id="contador-painel">(0)</small></h2>
+        <button id="fechar-lista" class="link fechar" type="button" aria-label="Fechar lista">Fechar ✕</button>
+      </div>
+      <ul id="itens-lista" class="itens-lista"></ul>
+      <p id="lista-vazia" class="vazio">Nenhuma questão selecionada. Use “Adicionar à lista” nos resultados.</p>
+      <div class="acoes-lista">
+        <button id="exp-json" type="button" class="primario">Exportar JSON</button>
+        <button id="exp-pdf" type="button" class="primario">Exportar PDF</button>
+        <button id="limpar-lista" type="button" class="link">Esvaziar lista</button>
+      </div>
+      <p class="aviso">Questões extraídas automaticamente de provas do INEP; parte ainda aguarda revisão editorial.</p>
+    </aside>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="mock/questoes.js"></script>
+  <script src="util.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
