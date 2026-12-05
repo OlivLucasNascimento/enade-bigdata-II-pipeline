@@ -101,13 +101,17 @@ services:
     environment:
       ELASTICSEARCH_AUTH: "kerberos"
       ELASTICSEARCH_URL: "http://elasticsearch:9200"
-      API_ELASTICSEARCH_INDEX: "enade-questoes-api-teste"
+      API_ELASTICSEARCH_INDEX: "enade-questoes-v4"
       KRB5CCNAME: "FILE:/tmp/krb5cc_api"
       LDAP_HOST: "ldap"
       LDAP_PORT: "636"
+      REDIS_URL: "redis://redis:6379/0"
       LDAP_CA_CERT: "/run/ldap/ca.crt"
     volumes:
       - ./enade_api:/app/enade_api:ro
+      - ./enade_cliente:/app/enade_cliente:ro
+      - ./frontend:/app/frontend:ro
+      - ./scripts:/app/scripts:ro
       - ./enade_pipeline:/app/enade_pipeline:ro
       - ./docs:/app/docs:ro
       - ./infra/ldap/certs/ca.crt:/run/ldap/ca.crt:ro

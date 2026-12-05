@@ -163,18 +163,27 @@ Encerrar:
 
 ## 10. Testes e resultados
 
-- Baseline: 140 testes aprovados.
-- Implementação de segurança: 191 testes aprovados.
-- Novos testes: 51.
-- Integração real LDAP, FastAPI e Elasticsearch: 23/23 no V4.
-- Indexação autenticada: 80 documentos, zero erros.
-- Kafka: produção e consumo autenticados.
+- Baseline da API: 140 testes aprovados.
+- Implementacao inicial de seguranca: 191 testes aprovados.
+- Novos testes de seguranca nessa etapa: 51.
+- Integracao das contribuicoes: 286 testes aprovados.
+- Integracao final: 312 testes aprovados, zero falhas.
+- Tempo da suite final: 16,19 segundos.
+- Integracao real LDAP, FastAPI e Elasticsearch: 23/23 no V4.
+- Indexacao autenticada inicial: 80 documentos.
+- Indexacao V4 protegida: 280 documentos.
+- Zero documentos faltantes, divergentes ou mensagens na DLQ.
+- Kafka: producao e consumo com autenticacao mutua.
 - Elasticsearch: leitura autorizada e escrita da API rejeitada.
-- LDAP: conexão TLS com validação de certificado.
+- LDAP: TLS com validacao de certificado.
+- Cache Redis: funcionamento confirmado manualmente.
+- Carrinho e exportacao: autorizacao validada por testes.
+- Estudante: buscas sem gabaritos e HTTP 403 nas rotas restritas.
+- Professor: acesso autorizado aos gabaritos e rotas restritas.
 
 Executar testes automatizados:
 
-    python -m pytest -q
+    python -m pytest -q -rs
 
 ## 11. Proteção de segredos — RNF08
 
@@ -200,20 +209,72 @@ Executar testes automatizados:
 - evidencias/I3_v4_kerberos_preflight.json
 - evidencias/I3_v4_kerberos_verificacao.json
 
-## 13. Limitações e integração final
+- evidencias/I3_testes_pre_integracao_final.txt
+- evidencias/I3_testes_integracao_carrinho.txt
+- evidencias/I3_integracao_final.txt
 
-- Ambiente acadêmico isolado.
+## 13. Limitacoes
+
+- Ambiente academico isolado.
 - Kafka utiliza SASL_PLAINTEXT com GSSAPI.
 - Elasticsearch utiliza Kerberos sobre HTTP sem TLS.
-- HTTP Basic da API requer HTTPS para exposição em rede.
-- SSHA é um mecanismo legado utilizado neste laboratório.
-- Elasticsearch utiliza licença trial para Kerberos.
-- Validação integrada realizada com 80 questões reais.
-- Pipeline V4 completo de 280 questões ainda não validado
-  no ambiente protegido.
-- Integração com cache, sessão e exportação ainda pendente.
-- Cache deve impedir compartilhamento de respostas contendo
-  gabaritos entre perfis diferentes.
-- Exportações devem aplicar autorização no backend.
-- Instalação automatizada ainda requer validação em clone limpo.
+- HTTP Basic da API requer HTTPS para exposicao em rede.
+- Redis deve permanecer restrito ao ambiente de laboratorio.
+- SSHA e um mecanismo legado utilizado neste laboratorio.
+- Elasticsearch utiliza licenca trial para Kerberos.
+- Exportacoes JSON/PDF validadas por testes automatizados,
+  sem demonstracao final com todos os servicos reais.
+- Separacao do cache por perfil implementada, mas nao aferida
+  isoladamente na demonstracao final.
+- Conteudo das imagens nao auditado individualmente.
+- Instalacao completa em clone limpo ainda nao validada.
 - O compose original foi preservado.
+
+## 14. Executar a aplicacao integrada
+
+Pre-requisitos:
+
+- Infraestrutura Kerberos, Elasticsearch e LDAP configurada
+  conforme as secoes anteriores deste documento.
+- Variaveis administrativas definidas localmente.
+- Indice enade-questoes-v4 previamente carregado.
+- Pasta de dados disponivel localmente.
+
+No PowerShell, na raiz do repositorio:
+
+    docker compose up -d --no-deps redis
+
+Conectar o Redis a rede do ambiente seguro (uma unica vez):
+
+    docker network connect --alias redis enade-kerberos_default enade-big-data-ii-redis-1
+
+Construir a imagem integrada:
+
+    docker compose -p enade-kerberos -f compose.kerberos.yaml build python-api-client
+
+Definir a pasta que contem o diretorio data:
+
+    $validacao = "CAMINHO_DA_PASTA_DE_DADOS"
+
+Iniciar o cliente:
+
+    docker compose -p enade-kerberos -f compose.kerberos.yaml run --rm --no-deps -p 127.0.0.1:8000:8000 -v "${validacao}/data:/app/data:ro" python-api-client bash
+
+Dentro do container:
+
+    kinit -kt /run/kerberos/api.keytab api@ENADE.LOCAL
+
+    python -m uvicorn enade_cliente.app_integrada:app --host 0.0.0.0 --port 8000
+
+Enderecos:
+
+- http://localhost:8000/ - Interface autenticada.
+- http://localhost:8000/saude - Saude da API.
+- http://localhost:8000/docs - Swagger.
+- http://localhost:8000/questoes - Busca.
+- http://localhost:8000/estatisticas - Professor.
+- http://localhost:8000/cache/stats - Professor.
+
+A autenticacao utiliza as credenciais LDAP criadas localmente.
+Nao registrar senhas no repositorio ou nas evidencias.
+Nao expor a aplicacao diretamente a internet.

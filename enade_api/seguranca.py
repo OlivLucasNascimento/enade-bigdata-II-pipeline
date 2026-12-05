@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 from enade_api.autenticacao import (
@@ -12,6 +12,7 @@ security = HTTPBasic(auto_error=False)
 
 
 def obter_usuario_atual(
+    request: Request,
     credenciais: HTTPBasicCredentials | None = Depends(security),
 ) -> UsuarioAutenticado:
 
@@ -41,6 +42,7 @@ def obter_usuario_atual(
             headers={"WWW-Authenticate": "Basic"},
         )
 
+    request.state.usuario = usuario
     return usuario
 
 

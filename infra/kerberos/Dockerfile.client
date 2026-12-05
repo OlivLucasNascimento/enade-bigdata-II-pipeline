@@ -18,12 +18,14 @@ COPY requirements-pipeline.txt .
 COPY requirements-api.txt .
 COPY requirements-seguranca.txt .
 COPY requirements-kerberos.txt .
+COPY requirements-cliente.txt .
 
 RUN pip install --no-cache-dir \
     -r requirements-pipeline.txt \
     -r requirements-api.txt \
     -r requirements-seguranca.txt \
-    -r requirements-kerberos.txt
+    -r requirements-kerberos.txt \
+    -r requirements-cliente.txt
 
 COPY infra/kerberos/krb5.conf /etc/krb5.conf
 
