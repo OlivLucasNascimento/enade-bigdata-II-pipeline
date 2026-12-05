@@ -1,0 +1,31 @@
+﻿VALIDACAO INTEGRADA DE SEGURANCA - V4
+Data: 29/11/2026
+Indice: enade-questoes-v4
+Documentos: 280
+
+INGESTAO PROTEGIDA
+Mensagens publicadas: 280
+Documentos indexados: 280
+DLQ: 0
+Documentos faltantes: 0
+Comparacao integral: aprovada
+
+API AUTENTICADA
+Identidade Kerberos: aprovada
+Autenticacao LDAP: aprovada
+Sem credenciais: HTTP 401
+Credenciais invalidas: HTTP 401
+Busca estudante: HTTP 200
+Busca professor: HTTP 200
+Estatisticas estudante: HTTP 403
+Estatisticas professor: HTTP 200
+Gabarito estudante: oculto
+Gabarito professor: disponivel
+
+RESULTADO: 23/23 VERIFICACOES APROVADAS
+
+LIMITACOES
+Indices V1/V2/V3 ausentes no ambiente novo.
+Kafka e Elasticsearch sem TLS no transporte.
+Integracao de cache e exportacao pendente.
+Aprovacao editorial restrita as 8 representacoes RF04.

@@ -1,0 +1,128 @@
+services:
+  kerberos:
+    build:
+      context: ./infra/kerberos
+    container_name: enade-kerberos
+    hostname: kerberos
+    environment:
+      KRB5_MASTER_PASSWORD: "${KRB5_MASTER_PASSWORD:?Defina KRB5_MASTER_PASSWORD}"
+    ports:
+      - "127.0.0.1:1088:88/tcp"
+      - "127.0.0.1:1088:88/udp"
+    volumes:
+      - kerberos_data:/var/lib/krb5kdc
+      - ./infra/kerberos/keytabs:/keytabs
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: enade-kafka-seguro
+    hostname: kafka
+    depends_on:
+      - kerberos
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LISTENERS: "INTERNAL://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "INTERNAL://kafka:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "INTERNAL:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "INTERNAL"
+      KAFKA_SASL_ENABLED_MECHANISMS: "GSSAPI"
+      KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: "GSSAPI"
+      KAFKA_SASL_KERBEROS_SERVICE_NAME: "kafka"
+      KAFKA_OPTS: "-Djava.security.krb5.conf=/etc/krb5.conf -Djava.security.auth.login.config=/etc/kafka/kerberos/kafka_server_jaas.conf"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx512m"
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+    volumes:
+      - kafka_seguro_data:/var/lib/kafka/data
+      - ./infra/kerberos/krb5.conf:/etc/krb5.conf:ro
+      - ./infra/kerberos/kafka_server_jaas.conf:/etc/kafka/kerberos/kafka_server_jaas.conf:ro
+      - ./infra/kerberos/keytabs/kafka.keytab:/etc/kafka/kerberos/kafka.keytab:ro
+    restart: unless-stopped
+
+  kafka-client:
+    image: apache/kafka:3.9.1
+    profiles: ["tools"]
+    environment:
+      KAFKA_OPTS: "-Djava.security.krb5.conf=/etc/krb5.conf"
+    volumes:
+      - ./infra/kerberos/krb5.conf:/etc/krb5.conf:ro
+      - ./infra/kerberos/kafka_client.properties:/etc/kafka/kerberos/client.properties:ro
+      - ./infra/kerberos/keytabs/pipeline.keytab:/etc/kafka/kerberos/pipeline.keytab:ro
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: enade-elasticsearch-seguro
+    hostname: elasticsearch
+    depends_on:
+      - kerberos
+    environment:
+      ELASTIC_PASSWORD: "${ELASTIC_PASSWORD:?Defina ELASTIC_PASSWORD}"
+      ES_JAVA_OPTS: "-Xms768m -Xmx768m -Djava.security.krb5.conf=/etc/krb5.conf"
+    volumes:
+      - elasticsearch_seguro_data:/usr/share/elasticsearch/data
+      - ./infra/kerberos/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - ./infra/kerberos/krb5.conf:/etc/krb5.conf:ro
+      - ./infra/kerberos/keytabs/elasticsearch.keytab:/usr/share/elasticsearch/config/kerberos/elasticsearch.keytab:ro
+    restart: unless-stopped
+
+  python-client:
+    build:
+      context: .
+      dockerfile: infra/kerberos/Dockerfile.client
+    profiles: ["tools"]
+    working_dir: /app
+    environment:
+      KAFKA_SECURITY_PROTOCOL: "SASL_PLAINTEXT"
+      ELASTICSEARCH_AUTH: "kerberos"
+      ELASTICSEARCH_URL: "http://elasticsearch:9200"
+      KRB5CCNAME: "FILE:/tmp/krb5cc_client"
+    volumes:
+      - ./enade_pipeline:/app/enade_pipeline:ro
+      - ./enade_api:/app/enade_api:ro
+      - ./scripts:/app/scripts:ro
+      - ./evidencias/A3_questoes_com_midias.jsonl:/app/evidencias/A3_questoes_com_midias.jsonl:ro
+      - ./infra/kerberos/keytabs/pipeline.keytab:/run/kerberos/pipeline.keytab:ro
+
+  python-api-client:
+    build:
+      context: .
+      dockerfile: infra/kerberos/Dockerfile.client
+    profiles: ["tools"]
+    working_dir: /app
+    environment:
+      ELASTICSEARCH_AUTH: "kerberos"
+      ELASTICSEARCH_URL: "http://elasticsearch:9200"
+      API_ELASTICSEARCH_INDEX: "enade-questoes-api-teste"
+      KRB5CCNAME: "FILE:/tmp/krb5cc_api"
+      LDAP_HOST: "ldap"
+      LDAP_PORT: "636"
+      LDAP_CA_CERT: "/run/ldap/ca.crt"
+    volumes:
+      - ./enade_api:/app/enade_api:ro
+      - ./enade_pipeline:/app/enade_pipeline:ro
+      - ./docs:/app/docs:ro
+      - ./infra/ldap/certs/ca.crt:/run/ldap/ca.crt:ro
+      - ./infra/kerberos/keytabs/api.keytab:/run/kerberos/api.keytab:ro
+
+    networks:
+      - default
+      - ldap_seguro
+
+volumes:
+  kerberos_data:
+  kafka_seguro_data:
+  elasticsearch_seguro_data:
+
+networks:
+  ldap_seguro:
+    external: true
+    name: enade-seguranca_default

@@ -1,0 +1,5 @@
+keytabs/
+secrets/
+*.keytab
+*.ccache
+*.key

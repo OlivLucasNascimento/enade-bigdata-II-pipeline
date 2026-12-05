@@ -28,8 +28,9 @@ def main() -> int:
     if a.indice in INDICES_RESERVADOS:
         print(f'Recusado: {a.indice} é índice do pipeline. Use outro nome.')
         return 2
-    from elasticsearch import Elasticsearch, helpers
-    es = Elasticsearch(a.es_url, request_timeout=30)
+    from elasticsearch import helpers
+    from enade_pipeline.seguranca_servicos import criar_cliente_elasticsearch
+    es = criar_cliente_elasticsearch(a.es_url, request_timeout=30)
     docs = [json.loads(l) for l in Path(a.arquivo).read_text(encoding='utf-8').splitlines() if l.strip()]
     if not es.indices.exists(index=a.indice):
         m = copy.deepcopy(MAPPING)

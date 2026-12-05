@@ -1,0 +1,28 @@
+services:
+  ldap:
+    image: osixia/openldap:1.5.0
+    container_name: enade-ldap
+    environment:
+      LDAP_ORGANISATION: "ENADE Big Data II"
+      LDAP_DOMAIN: "enade.local"
+      LDAP_ADMIN_PASSWORD: "${LDAP_ADMIN_PASSWORD:?Defina LDAP_ADMIN_PASSWORD}"
+      LDAP_TLS: "true"
+      LDAP_TLS_CRT_FILENAME: "ldap.crt"
+      LDAP_TLS_KEY_FILENAME: "ldap.key"
+      LDAP_TLS_CA_CRT_FILENAME: "ca.crt"
+      LDAP_TLS_VERIFY_CLIENT: "never"
+      LDAP_TLS_ENFORCE: "true"
+    ports:
+      - "127.0.0.1:1389:389"
+      - "127.0.0.1:1636:636"
+    volumes:
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+      - ./infra/ldap/certs/ldap.crt:/container/service/slapd/assets/certs/ldap.crt
+      - ./infra/ldap/certs/ldap.key:/container/service/slapd/assets/certs/ldap.key
+      - ./infra/ldap/certs/ca.crt:/container/service/slapd/assets/certs/ca.crt
+    restart: unless-stopped
+
+volumes:
+  ldap_data:
+  ldap_config:

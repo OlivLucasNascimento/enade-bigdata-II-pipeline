@@ -131,3 +131,27 @@ Detalhes e evidencias:
 ## API de busca (Integrante 1, RF12-RF17)
 
 API REST em `enade_api/` sobre `enade-questoes-v4`: filtros, busca com relevancia e highlight, interdisciplinaridade, agregacoes e Swagger em `/docs`. Guia em `docs/API_BUSCAS.md`; testes: `py -m pytest tests/test_api_*.py` (sem Docker) e `py scripts/testar_api_busca.py` (com Elasticsearch). Resultados reais so existem apos executar o segundo.
+
+## Seguran?a e integra??o (Integrante 3, RF22-RF25)
+
+A infraestrutura protegida est? dispon?vel em
+`compose.kerberos.yaml` e `compose.seguranca.yaml`,
+sem substituir o ambiente original.
+
+- Kafka com autentica??o m?tua Kerberos/GSSAPI.
+- Elasticsearch com Kerberos/SPNEGO e permiss?es por servi?o.
+- LDAP com TLS e valida??o de certificado.
+- Perfis Estudante e Professor na API FastAPI.
+- Prote??o de gabaritos e respostas HTTP 401 e 403.
+- V4: 280 quest?es indexadas no ambiente protegido.
+- Zero documentos faltantes, divergentes ou mensagens na DLQ.
+- 191 testes automatizados aprovados.
+- 23/23 verifica??es da API com o V4 aprovadas.
+
+Guia de instala??o, configura??o e evid?ncias:
+[Seguran?a RF22-RF25](docs/SEGURANCA_RF22_RF25.md).
+
+O ambiente ? acad?mico e isolado. Kafka e Elasticsearch
+ainda n?o utilizam TLS no transporte. A integra??o das
+permiss?es de cache, sess?o e exporta??o permanece pendente.
+N?o exponha os servi?os diretamente ? internet.

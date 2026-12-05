@@ -1,0 +1,15 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+infra/kerberos/keytabs
+infra/kerberos/secrets
+infra/ldap/certs
+**/*.keytab
+**/*.ccache
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+.env
+.env.*

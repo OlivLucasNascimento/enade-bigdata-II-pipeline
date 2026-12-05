@@ -11,6 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from enade_api import config  # noqa: E402
 from enade_api.main import CFG, app, get_es  # noqa: E402
 
+from enade_api.autenticacao import UsuarioAutenticado  # noqa: E402
+from enade_api.seguranca import obter_usuario_atual  # noqa: E402
+
 ID = 'a' * 64
 
 
@@ -49,10 +52,17 @@ def resposta_busca(total=25, hits=None):
     return {'took': 7, 'hits': {'total': {'value': total, 'relation': 'eq'}, 'hits': hits or [hit()]}}
 
 
-def cliente(fake):
+def cliente(fake, perfil="professor"):
     app.dependency_overrides[get_es] = lambda: fake
-    return TestClient(app)
 
+    app.dependency_overrides[obter_usuario_atual] = (
+        lambda: UsuarioAutenticado(
+            username=perfil,
+            perfil=perfil,
+        )
+    )
+
+    return TestClient(app)
 
 @pytest.fixture(autouse=True)
 def limpar():
