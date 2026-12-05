@@ -1,0 +1,28 @@
+﻿RF22 - Validacao de autenticacao mutua Kerberos no Kafka
+
+Data: 29/11/2026
+Biblioteca: kafka-python 2.3.3
+Mecanismo: SASL/GSSAPI
+Cliente: pipeline@ENADE.LOCAL
+Servidor reportado pelo GSSAPI: kafka/kafka@
+
+Metodo:
+Inspecao das flags efetivamente negociadas em uma
+conexao real com KafkaAdminClient.
+
+Resultados:
+Contexto GSSAPI completo: True
+Autenticacao mutua: True
+Verificacoes positivas: 6/6
+Consulta autenticada de topicos: OK
+
+Topicos encontrados:
+enade.seguranca.teste
+__consumer_offsets
+
+Resultado: APROVADO
+
+Limitacoes:
+SASL_PLAINTEXT nao fornece criptografia de transporte.
+O pipeline integral V4 de 280 questoes ainda nao foi
+validado neste ambiente protegido.

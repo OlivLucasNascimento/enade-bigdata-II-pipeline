@@ -31,3 +31,12 @@ node_modules/
 # Volumes Docker
 volumes/
 docker-data/
+
+# Seguranca - certificados e chaves locais
+infra/ldap/certs/
+*.pfx
+
+# Kerberos - credenciais e arquivos locais
+infra/kerberos/keytabs/
+infra/kerberos/secrets/
+*.ccache

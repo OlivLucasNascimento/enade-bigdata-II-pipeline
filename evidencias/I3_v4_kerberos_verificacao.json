@@ -1,0 +1,48 @@
+{
+  "ambiente_novo": true,
+  "comparacao_integral_documentos": true,
+  "contagem": 280,
+  "ids_faltantes": 0,
+  "ids_presentes": 280,
+  "indice": "enade-questoes-v4",
+  "indice_v1_v2_v3_preservados": true,
+  "indices_anteriores_ausentes": [
+    "enade-questoes-v1",
+    "enade-questoes-v2",
+    "enade-questoes-v3"
+  ],
+  "kerberos": "IMPLEMENTADO_VALIDACAO_V4_PENDENTE",
+  "observacao": "Aprovacao apenas das oito representacoes RF04; 2017/2021 e outras validacoes seguem pendentes.",
+  "publicacao_consumo": {
+    "dlq": 0,
+    "enviados_ack": 280,
+    "indexados": 280
+  },
+  "representacoes_rf04_conferidas": 8,
+  "resultado": "APROVADO",
+  "sha256_280": "6f080c14cff4f42afb3ebdb08eef11e19b1b5654330de7f607b499b8b033731f",
+  "snapshot_anteriores_antes": {
+    "enade-questoes-v1": {
+      "existe": false
+    },
+    "enade-questoes-v2": {
+      "existe": false
+    },
+    "enade-questoes-v3": {
+      "existe": false
+    }
+  },
+  "snapshot_anteriores_depois": {
+    "enade-questoes-v1": {
+      "existe": false
+    },
+    "enade-questoes-v2": {
+      "existe": false
+    },
+    "enade-questoes-v3": {
+      "existe": false
+    }
+  },
+  "status_global": "RASCUNHO_TECNICO_FORA_DA_REVISAO_RF04",
+  "topico": "enade.questoes.v4"
+}

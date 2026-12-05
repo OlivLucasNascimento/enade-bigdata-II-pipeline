@@ -1,0 +1,40 @@
+
+[2026-11-29 15:25:37,131] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:57808-4) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:37,550] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:57822-4) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:38,019] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:57836-4) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:38,760] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:57846-5) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:39,970] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:57852-5) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:41,280] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:57864-5) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:42,577] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:57866-6) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:43,884] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:52222-6) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:45,196] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:52234-6) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:46,313] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:52246-7) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:47,596] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:52256-7) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:48,905] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:52258-7) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)
+[2026-11-29 15:25:50,079] INFO [SocketServer listenerType=BROKER, nodeId=1] Failed authentication with
+/172.23.0.4 (channelId=172.23.0.3:9092-172.23.0.4:52270-8) (Unexpected Kafka request of type METADATA during
+SASL handshake.) (org.apache.kafka.common.network.Selector)

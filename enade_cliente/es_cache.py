@@ -10,20 +10,41 @@ tempo da leitura no Redis.
 from __future__ import annotations
 
 import json
+import hashlib
 from typing import Any, Sequence
 
 from .cache import CacheConsultas
 
 
 class ESComCache:
-    def __init__(self, es, cache: CacheConsultas, registro: list[str] | None = None):
+    def __init__(
+        self,
+        es,
+        cache: CacheConsultas,
+        registro: list[str] | None = None,
+        perfil: str = "publico",
+    ):
         self._es = es
         self._cache = cache
         self._registro = registro if registro is not None else []
+        self._perfil = perfil
 
     def search(self, **kwargs: Any) -> dict[str, Any]:
         # A consulta inteira vira UMA string: preserva a ordem de listas que importam (ex.: sort).
-        params = {"es_search": json.dumps(kwargs, sort_keys=True, ensure_ascii=False, default=str)}
+        consulta = json.dumps(
+            kwargs,
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            default=str,
+        )
+
+        params = {
+            "perfil": self._perfil,
+            "es_search": hashlib.sha256(
+                consulta.encode("utf-8")
+            ).hexdigest(),
+        }
 
         def buscar(_params):
             resp = self._es.search(**kwargs)

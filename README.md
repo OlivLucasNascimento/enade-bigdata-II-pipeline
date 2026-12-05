@@ -131,3 +131,37 @@ Detalhes e evidencias:
 ## API de busca (Integrante 1, RF12-RF17)
 
 API REST em `enade_api/` sobre `enade-questoes-v4`: filtros, busca com relevancia e highlight, interdisciplinaridade, agregacoes e Swagger em `/docs`. Guia em `docs/API_BUSCAS.md`; testes: `py -m pytest tests/test_api_*.py` (sem Docker) e `py scripts/testar_api_busca.py` (com Elasticsearch). Resultados reais so existem apos executar o segundo.
+
+## Seguranca e integracao final (Integrante 3, RF22-RF25)
+
+A infraestrutura protegida esta disponivel em
+`compose.kerberos.yaml` e `compose.seguranca.yaml`,
+sem substituir o ambiente original.
+
+- Kafka com autenticacao mutua Kerberos/GSSAPI.
+- Elasticsearch com Kerberos/SPNEGO e permissoes por servico.
+- LDAP com TLS e validacao de certificado.
+- Perfis Estudante e Professor na API FastAPI.
+- Protecao de gabaritos e respostas HTTP 401 e 403.
+- V4: 280 questoes indexadas no ambiente protegido.
+- Zero documentos faltantes, divergentes ou mensagens na DLQ.
+- Cache Redis com chaves separadas por perfil.
+- Carrinho isolado por usuario e sessao.
+- Exportacoes JSON/PDF restritas ao Professor.
+- Interface web autenticada, sem acesso ao mock de gabaritos.
+- 312 testes automatizados aprovados, sem falhas.
+- 23/23 verificacoes da API com o V4 aprovadas.
+- Aplicacao integrada validada manualmente com os servicos reais.
+
+### Documentacao
+
+- [Seguranca RF22-RF25](docs/SEGURANCA_RF22_RF25.md)
+- [API de busca](docs/API_BUSCAS.md)
+- [Cache e cliente](docs/INTEGRANTE2_CLIENTE.md)
+- [Evidencia da integracao final](evidencias/I3_integracao_final.txt)
+
+O ambiente possui finalidade academica e execucao local.
+Kafka e Elasticsearch ainda nao utilizam TLS no transporte.
+As exportacoes foram validadas por testes automatizados.
+As demais limitacoes estao registradas no guia de seguranca.
+Nao exponha os servicos diretamente a internet.

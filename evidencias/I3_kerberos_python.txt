@@ -1,0 +1,26 @@
+VALIDACAO RF22 - INTEGRACAO PYTHON COM KERBEROS
+Data: 29/11/2026
+
+Bibliotecas:
+- gssapi 1.12.0
+- requests-gssapi 1.4.0
+- kafka-python 2.3.3
+- elasticsearch 8.19.3
+
+Teste 01 - Obtencao de ticket: APROVADO
+Teste 02 - Importacao das dependencias: APROVADO
+Teste 03 - Autenticacao pipeline no Elasticsearch: APROVADO
+Teste 04 - Producao Kafka via GSSAPI: APROVADO
+Teste 05 - Consumo Kafka via GSSAPI: APROVADO
+Teste 06 - Elasticsearch sem ticket: HTTP 401
+Teste 07 - Autenticacao da identidade API: APROVADO
+Teste 08 - Leitura pela API: APROVADO
+Teste 09 - Escrita indevida pela API: HTTP 403
+
+Resultado: 9/9 verificacoes aprovadas.
+
+Autenticacao Elasticsearch configurada com
+mutual_authentication=REQUIRED.
+
+Escopo: testes de integracao em laboratorio.
+Execucao completa do pipeline V4 seguro pendente.

@@ -1,0 +1,19 @@
+VALIDACAO RF22 - KERBEROS E ELASTICSEARCH
+Data: 29/11/2026
+Elasticsearch: 8.17.0
+Realm: ENADE.LOCAL
+Autenticacao: Kerberos/SPNEGO
+
+Teste 01 - Autenticacao api@ENADE.LOCAL: APROVADO
+Teste 02 - Autenticacao pipeline@ENADE.LOCAL: APROVADO
+Teste 03 - Mapeamento enade_api: APROVADO
+Teste 04 - Mapeamento enade_pipeline: APROVADO
+Teste 05 - Escrita pelo pipeline: HTTP 201
+Teste 06 - Leitura pela API: HTTP 200
+Teste 07 - Escrita indevida pela API: HTTP 403
+Teste 08 - Acesso sem autenticacao: HTTP 401
+
+Resultado: 8/8 verificacoes aprovadas.
+Escopo: ambiente isolado de laboratorio.
+Limitacoes: HTTP sem TLS, licenca trial e integracao
+com clientes Python ainda pendente.

@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
 from scripts import indexar_v3 as v3
 from scripts import estruturar_semantica_rf04 as sem4
 from scripts.consolidar_auditoria_a3 import limpar_rascunho
+from enade_pipeline.seguranca_servicos import configuracao_kafka
 
 INDICE = "enade-questoes-v4"
 TOPICO = "enade.questoes.v4"
@@ -254,7 +255,10 @@ def preparar(base: Path, *, persist: bool = False):
         'por_ano':dict(sorted(anos.items())), 'representacoes_semanticas_aprovadas':n_sem,
         'rascunhos_discursivos_limpos':len(rasc), 'auditoria_historica_alterada':False,
         'escopo_aprovacao':'apenas_as_8_representacoes_semanticas',
-        'status_global_280':'RASCUNHO_TECNICO', 'kerberos':'NAO_IMPLEMENTADO',
+        'status_global_280':'RASCUNHO_TECNICO', 'kerberos':{
+            'kafka':os.getenv('KAFKA_SECURITY_PROTOCOL','PLAINTEXT'),
+            'elasticsearch':os.getenv('ELASTICSEARCH_AUTH','none')
+        },
         'fontes_sha256': fontes, 'aprovacao_sha256':v3.sha_file(APROVACAO),
         'avisos':['2017/2021 ainda exigem revisao editorial',
                   'Imagens sao arquivos locais; Elasticsearch guarda referencias, nao o binario dos PNGs',
@@ -299,8 +303,13 @@ def snapshot(es, index: str):
     return {'count':count,'sha256_id_e_documento':d}
 
 
-def snapshots_anteriores(es):
-    return {name:snapshot(es,name) for name in ANTERIORES}
+def snapshots_anteriores(es, ambiente_novo=False):
+    return {
+        name: ({'existe': False} if ambiente_novo
+               and not es.indices.exists(index=name)
+               else snapshot(es, name))
+        for name in ANTERIORES
+    }
 
 
 def compara_indice(es, items):
@@ -327,7 +336,12 @@ def compara_indice(es, items):
 
 def instalar(es,kafka_url):
     from kafka.admin import KafkaAdminClient
-    admin=KafkaAdminClient(bootstrap_servers=kafka_url,client_id='enade-v4-setup',request_timeout_ms=30000)
+    admin=KafkaAdminClient(
+    bootstrap_servers=kafka_url,
+    client_id='enade-v4-setup',
+    request_timeout_ms=30000,
+    **configuracao_kafka()
+)
     try:
         v3.ensure_topic(admin,TOPICO,3)
         v3.ensure_topic(admin,TOPICO_DLQ,1)
@@ -339,8 +353,14 @@ def instalar(es,kafka_url):
 
 def publicar(kafka_url, items):
     from kafka import KafkaProducer
-    prod=KafkaProducer(bootstrap_servers=kafka_url,acks='all',retries=4,
-                        max_in_flight_requests_per_connection=1,request_timeout_ms=30000)
+    prod=KafkaProducer(
+    bootstrap_servers=kafka_url,
+    acks='all',
+    retries=4,
+    max_in_flight_requests_per_connection=1,
+    request_timeout_ms=30000,
+    **configuracao_kafka()
+)
     try:
         for q in items:
             prod.send(TOPICO,key=q['id'].encode('ascii'),value=v3.encode(q)).get(timeout=45)
@@ -354,12 +374,23 @@ def consumir(kafka_url,es,items,timeout):
     from kafka import KafkaConsumer, KafkaProducer, TopicPartition
     from kafka.structs import OffsetAndMetadata
     byid={q['id']:sha_canon(q) for q in items}
-    consumer=KafkaConsumer(TOPICO,bootstrap_servers=kafka_url,
-                           group_id='enade-v4-rf04-'+uuid.uuid4().hex[:16],
-                           enable_auto_commit=False, auto_offset_reset='earliest',
-                           max_poll_records=100)
-    dlq=KafkaProducer(bootstrap_servers=kafka_url,acks='all',retries=4,
-                      max_in_flight_requests_per_connection=1,request_timeout_ms=30000)
+    consumer=KafkaConsumer(
+    TOPICO,
+    bootstrap_servers=kafka_url,
+    group_id='enade-v4-rf04-'+uuid.uuid4().hex[:16],
+    enable_auto_commit=False,
+    auto_offset_reset='earliest',
+    max_poll_records=100,
+    **configuracao_kafka()
+)
+    dlq=KafkaProducer(
+    bootstrap_servers=kafka_url,
+    acks='all',
+    retries=4,
+    max_in_flight_requests_per_connection=1,
+    request_timeout_ms=30000,
+    **configuracao_kafka()
+)
     contagem={'indexados':0,'dlq':0}
     def commit(event):
         consumer.commit(offsets={TopicPartition(event.topic,event.partition):
@@ -392,24 +423,31 @@ def consumir(kafka_url,es,items,timeout):
     return contagem
 
 
-def verificar(es,items,report,before=None,events=None):
+def verificar(es,items,report,before=None,events=None,ambiente_novo=False):
     result = compara_indice(es,items)
-    after=snapshots_anteriores(es)
+    after=snapshots_anteriores(es, ambiente_novo)
     before=before or after
     preservados=(after==before)
     correto=(result['contagem']==280 and result['presentes']==280
-             and result['faltantes']==0 and preservados)
+             and result['faltantes']==0
+             and len(result['divergentes'])==0
+             and preservados)
     rel={'resultado':'APROVADO' if correto else 'REPROVADO',
          'indice':INDICE,'topico':TOPICO,'ids_presentes':result['presentes'],
          'ids_faltantes':result['faltantes'],'contagem':result['contagem'],
          'comparacao_integral_documentos':len(result['divergentes'])==0,
          'indice_v1_v2_v3_preservados':preservados,
+         'ambiente_novo':ambiente_novo,
+         'indices_anteriores_ausentes':[n for n, v in before.items() if v.get('existe') is False],
          'snapshot_anteriores_antes':before,'snapshot_anteriores_depois':after,
          'publicacao_consumo':events,
          'sha256_280':report.get('sha256_jsonl_v4'),
          'representacoes_rf04_conferidas':8,
          'status_global':'RASCUNHO_TECNICO_FORA_DA_REVISAO_RF04',
-         'kerberos':'NAO_IMPLEMENTADO',
+         'kerberos':{
+            'kafka':os.getenv('KAFKA_SECURITY_PROTOCOL','PLAINTEXT'),
+            'elasticsearch':os.getenv('ELASTICSEARCH_AUTH','none')
+        },
          'observacao':'Aprovacao apenas das oito representacoes RF04; 2017/2021 e outras validacoes seguem pendentes.'}
     salvar(VERIFICACAO,rel)
     print(json.dumps(rel,ensure_ascii=False,indent=2))
@@ -426,6 +464,8 @@ def main():
     p.add_argument('--elastic',default='http://127.0.0.1:9200')
     p.add_argument('--kafka',default='127.0.0.1:29092')
     p.add_argument('--timeout',type=int,default=180)
+    p.add_argument('--ambiente-novo', action='store_true',
+                   help='Permite indices anteriores ausentes')
     args=p.parse_args()
     try:
         origem=args.origem.resolve()
@@ -440,7 +480,7 @@ def main():
             return 0
         es=v3.elastic_client(args.elastic)
         try:
-            before=snapshots_anteriores(es)
+            before=snapshots_anteriores(es, args.ambiente_novo)
             if args.acao=='executar':
                 state=compara_indice(es,items)
                 if state['faltantes']:
@@ -452,7 +492,7 @@ def main():
                     eventos={'idempotente':True,'eventos_novos':0}
             else:
                 eventos={'apenas_verificacao':True}
-            verificar(es,items,rep,before,events=eventos)
+            verificar(es,items,rep,before,events=eventos,ambiente_novo=args.ambiente_novo)
         finally:
             es.close()
         return 0
