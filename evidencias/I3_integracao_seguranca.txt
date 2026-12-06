@@ -1,0 +1,48 @@
+INTEGRACAO REAL DE SEGURANCA - RF22 A RF25
+Data: 29/11/2026
+
+Ambiente:
+- LDAP com TLS e validacao de certificado.
+- FastAPI com autenticacao LDAP.
+- Elasticsearch com autenticacao Kerberos/GSSAPI.
+- Principal da API: api@ENADE.LOCAL.
+- Indice: enade-questoes-api-teste.
+- Documentos indexados: 80.
+- Erros de indexacao: 0.
+
+RESULTADOS:
+
+[OK] Sem credenciais: HTTP 401
+[OK] Senha incorreta: HTTP 401
+[OK] Estudante /questoes: HTTP 200
+[OK] Estudante /busca?q=solo: HTTP 200
+[OK] Estudante /busca/interdisciplinar?q=solo: HTTP 200
+[OK] Estudante /filtros: HTTP 200
+[OK] Professor /questoes: HTTP 200
+[OK] Professor /busca?q=solo: HTTP 200
+[OK] Professor /busca/interdisciplinar?q=solo: HTTP 200
+[OK] Professor /filtros: HTTP 200
+[OK] Estudante estatisticas: HTTP 403
+[OK] Professor estatisticas: HTTP 200
+[OK] Professor recebe gabarito real
+[OK] Estudante consulta detalhe
+[OK] Estudante nao recebe gabarito
+[OK] Estudante recebe alternativas
+[OK] Professor consulta detalhe
+[OK] Professor recebe gabarito
+[OK] Listagem do estudante sem gabaritos
+
+Resposta HTTP 403:
+{"erro":{"codigo":"acesso_negado","mensagem":"Acesso negado para este perfil.","detalhes":null}}
+
+RESULTADO: 19/19 verificacoes aprovadas.
+Suite automatizada: 188 testes aprovados, 3 avisos.
+
+Evidencia consolidada a partir da execucao real.
+Nenhuma senha ou chave privada registrada.
+
+Limitacoes:
+- Validacao realizada com 80 questoes reais em indice separado.
+- Pipeline completo V4 de 280 questoes ainda nao validado neste ambiente.
+- Kafka e Elasticsearch utilizam Kerberos sem TLS neste laboratorio.
+- Integracao com cache e exportacao ainda pendente.

@@ -131,10 +131,22 @@ def save_report(path: Path, obj: dict):
 
 
 def elastic_client(url: str):
-    from elasticsearch import Elasticsearch
-    es = Elasticsearch(url, request_timeout=30, max_retries=2, retry_on_timeout=True)
+    from enade_pipeline.seguranca_servicos import (
+        criar_cliente_elasticsearch,
+    )
+
+    es = criar_cliente_elasticsearch(
+        url,
+        request_timeout=30,
+        max_retries=2,
+        retry_on_timeout=True,
+    )
+
     if not es.ping():
-        raise RuntimeError(f'Elasticsearch indisponivel em {url}')
+        raise RuntimeError(
+            f'Elasticsearch indisponivel em {url}'
+        )
+
     return es
 
 

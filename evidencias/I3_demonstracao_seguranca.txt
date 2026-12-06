@@ -1,0 +1,26 @@
+﻿DEMONSTRACAO INTEGRADA DE SEGURANCA
+Data: 29/11/2026
+
+Script: scripts/demonstrar_seguranca.py
+
+RF22 - Kerberos: 4/4 verificacoes aprovadas.
+RF23, RF24 e RF25 - API: 23/23 verificacoes aprovadas.
+
+Total: 27/27 verificacoes aprovadas.
+
+Kafka: autenticacao mutua GSSAPI confirmada.
+Elasticsearch: identidades Kerberos confirmadas.
+LDAP: autenticacao real com TLS.
+API: 80 documentos disponiveis.
+Sem credenciais: HTTP 401.
+Credenciais invalidas: HTTP 401.
+Estudante: busca permitida, gabarito oculto.
+Estudante: estatisticas bloqueadas com HTTP 403.
+Professor: estatisticas e gabaritos permitidos.
+
+Testes executados com servicos reais e TestClient,
+sem substituicao por mocks.
+
+Limitacoes:
+Validacao integral V4, cache e exportacao pendentes.
+Kafka e Elasticsearch sem TLS de transporte.

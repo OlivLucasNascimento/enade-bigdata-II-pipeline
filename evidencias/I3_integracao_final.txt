@@ -1,0 +1,30 @@
+VALIDACAO FINAL DA APLICACAO INTEGRADA
+Data: 05/12/2026
+
+Infraestrutura:
+- Kerberos, Kafka, Elasticsearch, LDAP e Redis ativos.
+- Imagem Docker da API construida com sucesso.
+- Redis conectado a rede interna do ambiente seguro.
+
+Resultados confirmados na validacao manual:
+- Rota /saude: 280 documentos.
+- Interface web: funcionamento confirmado.
+- Estudante: busca sem gabaritos.
+- Professor: acesso aos gabaritos.
+- Estudante: HTTP 403 nas rotas restritas.
+- Professor: acesso autorizado as rotas restritas.
+- Redis: aumento do contador de acertos do cache.
+
+Testes automatizados:
+- 312 aprovados.
+- 0 falhas.
+- 3 avisos.
+- Tempo: 16,19 segundos.
+
+Limitacoes:
+- Exportacao JSON/PDF validada por testes automatizados.
+- Exportacao com infraestrutura real nao demonstrada nesta etapa.
+- Separacao das entradas do cache por perfil nao aferida isoladamente.
+- Interface HTTP Basic restrita ao ambiente local.
+- Kafka e Elasticsearch sem TLS no transporte.
+- Conteudo das imagens nao auditado individualmente.
